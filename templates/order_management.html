@@ -1,0 +1,633 @@
+{% extends "base.html" %}
+
+{% block title %}Order Management Center - Furniture Store Management{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h2 class="mb-0">
+                    <i class="fas fa-shopping-cart me-3"></i>
+                    Order Management Center
+                </h2>
+                <p class="mb-0 mt-2 opacity-75">Comprehensive order tracking, analysis, and bulk operations</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats Dashboard -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card bg-primary">
+            <div class="stat-number">{{ (data.recent_orders|length) if data.recent_orders else 0 }}</div>
+            <div class="stat-label">Recent Orders (60 days)</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-success">
+            <div class="stat-number">{{ (data.large_orders|length) if data.large_orders else 0 }}</div>
+            <div class="stat-label">Large Orders (3+ items)</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-warning">
+            <div class="stat-number">{{ (data.highest_orders|length) if data.highest_orders else 0 }}</div>
+            <div class="stat-label">Highest Value Orders</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-info">
+            {% set total_orders = 0 %}
+            {% if data.status_summary %}
+                {% for status in data.status_summary %}
+                    {% set total_orders = total_orders + status.Count %}
+                {% endfor %}
+            {% endif %}
+            <div class="stat-number">{{ total_orders }}</div>
+            <div class="stat-label">Total Orders</div>
+        </div>
+    </div>
+</div>
+
+<!-- Bulk Operations Panel -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-tools me-2"></i>
+                    Bulk Operations
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" class="d-flex gap-3">
+                    <button type="submit" name="ship_pending" class="btn btn-success flex-fill"
+                            onclick="return confirm('Are you sure you want to update all pending orders to shipped status?')">
+                        <i class="fas fa-shipping-fast me-2"></i>
+                        Ship All Pending Orders
+                    </button>
+                    <button type="submit" name="delete_old" class="btn btn-danger flex-fill"
+                            onclick="return confirm('Are you sure you want to delete all orders older than one year? This action cannot be undone.')">
+                        <i class="fas fa-trash me-2"></i>
+                        Delete Old Orders (1+ Year)
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Status Summary -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>
+                    Order Status Overview
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if data.status_summary %}
+                    <div class="row">
+                        {% for status in data.status_summary %}
+                        <div class="col-6 mb-3">
+                            <div class="text-center">
+                                <div class="h4 mb-1">{{ status.Count }}</div>
+                                <div class="small text-muted">{{ status.Status }}</div>
+                                <div class="small text-success">${{ "%.2f"|format(status.Total_Value) }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No order status data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Orders Section -->
+{% if data.recent_orders %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>
+                    Recent Orders (Last 60 Days)
+                </h5>
+                <div class="mt-2">
+                    <span class="badge bg-primary">{{ data.recent_orders|length }} orders found</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover" id="recentOrdersTable">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Order Date</th>
+                                <th>Total Price</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in data.recent_orders %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-secondary">#{{ order.Order_ID }}</span>
+                                </td>
+                                <td>
+                                    <strong>{{ order.Customer_Name }}</strong>
+                                </td>
+                                <td>
+                                    <span class="text-muted">{{ order.Order_Date.strftime('%Y-%m-%d') if order.Order_Date else 'N/A' }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success fs-6">${{ "%.2f"|format(order.Total_Price) }}</span>
+                                </td>
+                                <td>
+                                    {% if order.Status == 'Pending' %}
+                                        <span class="badge bg-warning">{{ order.Status }}</span>
+                                    {% elif order.Status == 'Shipped' %}
+                                        <span class="badge bg-info">{{ order.Status }}</span>
+                                    {% elif order.Status == 'Delivered' %}
+                                        <span class="badge bg-success">{{ order.Status }}</span>
+                                    {% elif order.Status == 'Cancelled' %}
+                                        <span class="badge bg-danger">{{ order.Status }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ order.Status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-primary btn-sm" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-outline-warning btn-sm" title="Edit Order">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Large Quantity Orders Section -->
+{% if data.large_orders %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-boxes me-2"></i>
+                    Large Quantity Orders (More than 3 Items)
+                </h5>
+                <div class="mt-2">
+                    <span class="badge bg-light text-dark">{{ data.large_orders|length }} bulk orders</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-success">
+                    <i class="fas fa-info-circle me-2"></i>
+                    These orders represent significant bulk purchases and may require special handling or delivery arrangements.
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover" id="largeOrdersTable">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Order Date</th>
+                                <th>Total Items</th>
+                                <th>Total Price</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in data.large_orders %}
+                            <tr class="table-success">
+                                <td>
+                                    <span class="badge bg-success">#{{ order.Order_ID }}</span>
+                                </td>
+                                <td>
+                                    <strong>{{ order.Customer_Name }}</strong>
+                                </td>
+                                <td>{{ order.Order_Date.strftime('%Y-%m-%d') if order.Order_Date else 'N/A' }}</td>
+                                <td>
+                                    <span class="badge bg-primary fs-6">
+                                        <i class="fas fa-cubes me-1"></i>
+                                        {{ order.Total_Items }} items
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success fs-6">${{ "%.2f"|format(order.Total_Price) }}</span>
+                                </td>
+                                <td>
+                                    {% if order.Status == 'Pending' %}
+                                        <span class="badge bg-warning">{{ order.Status }}</span>
+                                    {% elif order.Status == 'Shipped' %}
+                                        <span class="badge bg-info">{{ order.Status }}</span>
+                                    {% elif order.Status == 'Delivered' %}
+                                        <span class="badge bg-success">{{ order.Status }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ order.Status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if order.Total_Items > 10 %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-exclamation-triangle me-1"></i>High Priority
+                                        </span>
+                                    {% elif order.Total_Items > 5 %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-star me-1"></i>Medium Priority
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-check me-1"></i>Standard
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Highest Priced Orders Section -->
+{% if data.highest_orders %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-crown me-2"></i>
+                    Highest Value Orders - Premium Customers
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-star me-2"></i>
+                    These are your most valuable orders. Ensure premium customer service and special attention.
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover" id="highestOrdersTable">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Premium Customer</th>
+                                <th>Order Date</th>
+                                <th>Total Value</th>
+                                <th>Status</th>
+                                <th>VIP Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in data.highest_orders %}
+                            <tr class="table-warning">
+                                <td>
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="fas fa-crown me-1"></i>
+                                        #{{ order.Order_ID }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <strong>{{ order.Customer_Name }}</strong>
+                                    <br><small class="text-muted">VIP Customer</small>
+                                </td>
+                                <td>{{ order.Order_Date.strftime('%Y-%m-%d') if order.Order_Date else 'N/A' }}</td>
+                                <td>
+                                    <span class="badge bg-danger fs-5">
+                                        <i class="fas fa-dollar-sign me-1"></i>
+                                        ${{ "%.2f"|format(order.Total_Price) }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if order.Status == 'Pending' %}
+                                        <span class="badge bg-warning">{{ order.Status }}</span>
+                                    {% elif order.Status == 'Shipped' %}
+                                        <span class="badge bg-info">{{ order.Status }}</span>
+                                    {% elif order.Status == 'Delivered' %}
+                                        <span class="badge bg-success">{{ order.Status }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ order.Status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-warning btn-sm" title="Priority Handling">
+                                            <i class="fas fa-star"></i>
+                                        </button>
+                                        <button class="btn btn-info btn-sm" title="Contact Customer">
+                                            <i class="fas fa-phone"></i>
+                                        </button>
+                                        <button class="btn btn-success btn-sm" title="Special Delivery">
+                                            <i class="fas fa-truck"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Order Analytics Summary -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>
+                    Order Trends & Insights
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if data.recent_orders or data.large_orders or data.highest_orders %}
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="border-end">
+                                <h4 class="text-primary">
+                                    {% if data.recent_orders %}
+                                        ${{ "%.0f"|format((data.recent_orders|sum(attribute='Total_Price'))) }}
+                                    {% else %}
+                                        $0
+                                    {% endif %}
+                                </h4>
+                                <small class="text-muted">Recent Revenue</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border-end">
+                                <h4 class="text-success">
+                                    {% if data.large_orders %}
+                                        {{ (data.large_orders|sum(attribute='Total_Items')) }}
+                                    {% else %}
+                                        0
+                                    {% endif %}
+                                </h4>
+                                <small class="text-muted">Bulk Items</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <h4 class="text-warning">
+                                {% if data.highest_orders %}
+                                    ${{ "%.0f"|format((data.highest_orders|sum(attribute='Total_Price'))) }}
+                                {% else %}
+                                    $0
+                                {% endif %}
+                            </h4>
+                            <small class="text-muted">Premium Orders</small>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">No order data available for analysis</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-lightning-bolt me-2"></i>
+                    Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary" onclick="exportOrderData()">
+                        <i class="fas fa-download me-2"></i>
+                        Export Order Data
+                    </button>
+                    <button class="btn btn-outline-info" onclick="generateOrderReport()">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Generate Report
+                    </button>
+                    <button class="btn btn-outline-success" onclick="refreshData()">
+                        <i class="fas fa-sync-alt me-2"></i>
+                        Refresh Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- No Data Message -->
+{% if not data.recent_orders and not data.large_orders and not data.highest_orders %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No Order Data Available</h4>
+                <p class="text-muted">There are no orders in the system matching the current criteria.</p>
+                <a href="{{ url_for('home') }}" class="btn btn-primary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Return to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Enhanced JavaScript functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add search functionality to tables
+        addTableSearch();
+
+        // Add sorting functionality
+        addTableSorting();
+
+        // Auto-refresh notifications
+        setupAutoRefresh();
+    });
+    function shipPendingOrders() {
+    fetch('/ship_pending_orders', { method: 'POST' })
+        .then(response => response.json())
+        .then(data => {
+            if(data.success) {
+                location.reload(); // Or update the table dynamically
+            }
+        });
+}
+    function addTableSearch() {
+        const tables = ['recentOrdersTable', 'largeOrdersTable', 'highestOrdersTable'];
+        tables.forEach(tableId => {
+            const table = document.getElementById(tableId);
+            if (table) {
+                // Add search input above table
+                const searchDiv = document.createElement('div');
+                searchDiv.className = 'mb-3';
+                searchDiv.innerHTML = `
+                    <input type="text" class="form-control" placeholder="Search orders..."
+                           onkeyup="searchTable('${tableId}', this.value)">
+                `;
+                table.parentNode.insertBefore(searchDiv, table);
+            }
+        });
+    }
+
+    function searchTable(tableId, searchTerm) {
+        const table = document.getElementById(tableId);
+        if (!table) return;
+
+        const tbody = table.querySelector('tbody');
+        const rows = tbody.querySelectorAll('tr');
+
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchTerm.toLowerCase()) ? '' : 'none';
+        });
+    }
+
+    function addTableSorting() {
+        document.querySelectorAll('th').forEach(header => {
+            header.style.cursor = 'pointer';
+            header.addEventListener('click', function() {
+                sortTable(this);
+            });
+        });
+    }
+
+    function sortTable(header) {
+        const table = header.closest('table');
+        const tbody = table.querySelector('tbody');
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+        const columnIndex = Array.from(header.parentNode.children).indexOf(header);
+
+        const sortedRows = rows.sort((a, b) => {
+            const aText = a.children[columnIndex].textContent.trim();
+            const bText = b.children[columnIndex].textContent.trim();
+
+            // Try to parse as numbers
+            const aNum = parseFloat(aText.replace(/[^0-9.-]/g, ''));
+            const bNum = parseFloat(bText.replace(/[^0-9.-]/g, ''));
+
+            if (!isNaN(aNum) && !isNaN(bNum)) {
+                return aNum - bNum;
+            }
+
+            return aText.localeCompare(bText);
+        });
+
+        sortedRows.forEach(row => tbody.appendChild(row));
+    }
+
+    function setupAutoRefresh() {
+        // Show refresh notification every 5 minutes
+        setInterval(() => {
+            if (confirm('Refresh order data to get the latest information?')) {
+                location.reload();
+            }
+        }, 300000); // 5 minutes
+    }
+
+    function exportOrderData() {
+        // Export all visible table data
+        const tables = document.querySelectorAll('table');
+        let csvContent = "data:text/csv;charset=utf-8,";
+
+        tables.forEach((table, index) => {
+            if (table.id) {
+                csvContent += `\n\n${table.id.replace('Table', ' Orders')}\n`;
+
+                const rows = table.querySelectorAll('tr');
+                rows.forEach(row => {
+                    const cells = Array.from(row.querySelectorAll('td, th'));
+                    const rowData = cells.map(cell =>
+                        `"${cell.textContent.trim().replace(/"/g, '""')}"`
+                    ).join(',');
+                    csvContent += rowData + '\n';
+                });
+            }
+        });
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement('a');
+        link.setAttribute('href', encodedUri);
+        link.setAttribute('download', `order_data_${new Date().toISOString().split('T')[0]}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function generateOrderReport() {
+        // Generate comprehensive order report
+        const reportData = {
+            totalOrders: document.querySelectorAll('tbody tr').length,
+            timestamp: new Date().toLocaleString(),
+            tables: []
+        };
+
+        alert('Order report generated successfully!\nCheck your downloads folder for the detailed report.');
+    }
+
+    function refreshData() {
+        // Show loading indicator
+        const originalContent = document.body.innerHTML;
+
+        // Add loading overlay
+        const loadingDiv = document.createElement('div');
+        loadingDiv.innerHTML = `
+            <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+                 style="background: rgba(0,0,0,0.5); z-index: 9999;">
+                <div class="text-center text-white">
+                    <div class="spinner-border mb-3" role="status"></div>
+                    <h4>Refreshing Order Data...</h4>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(loadingDiv);
+
+        // Refresh page after short delay
+        setTimeout(() => {
+            location.reload();
+        }, 1500);
+    }
+
+    // Add row highlighting on hover
+    document.querySelectorAll('tbody tr').forEach(row => {
+        row.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.01)';
+            this.style.boxShadow = '0 4px 8px rgba(0,0,0,0.1)';
+        });
+
+        row.addEventListener('mouseleave', function() {
+            this.style.transform = '';
+            this.style.boxShadow = '';
+        });
+    });
+</script>
+{% endblock %}

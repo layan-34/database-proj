@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Delivery{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h3 class="mb-0"><i class="fas fa-trash-alt me-2"></i>Delete Delivery DL-{{ delivery.Delivery_ID }}</h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger">
+                    <h5><i class="fas fa-exclamation-triangle me-2"></i>Warning!</h5>
+                    <p class="mb-0">You are about to permanently delete this delivery record. This action cannot be undone.</p>
+                </div>
+                
+                <div class="mb-4">
+                    <h5>Delivery Details</h5>
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Order ID:</span>
+                            <span>#{{ delivery.Order_ID }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Customer:</span>
+                            <span>{{ delivery.Customer_Name }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Status:</span>
+                            <span class="badge bg-{{ delivery.Delivery_Status.lower().replace(' ', '-') }} rounded-pill">
+                                {{ delivery.Delivery_Status }}
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Tracking Number:</span>
+                            <span>{{ delivery.Tracking_Number or '-' }}</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <form method="POST">
+                    <div class="d-flex justify-content-end">
+                        <a href="{{ url_for('view_deliveries') }}" class="btn btn-secondary me-2">
+                            <i class="fas fa-times me-1"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash-alt me-1"></i> Confirm Delete
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

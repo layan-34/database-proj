@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Branch</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .container {
+            max-width: 600px;
+            margin-top: 30px;
+        }
+        .card {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .card-header {
+            background-color: #4e73df;
+            color: white;
+        }
+        .form-label {
+            font-weight: 600;
+        }
+        .btn-primary {
+            background-color: #4e73df;
+            border-color: #4e73df;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Update Branch #{{ branch.Branch_ID }}</h4>
+            </div>
+            <div class="card-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="alert-container">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST">
+                    <div class="form-group">
+                        <label class="form-label" for="location">Location *</label>
+                        <input type="text" class="form-control" id="location" name="location"
+                               value="{{ branch.Location }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="manager_id">Manager ID *</label>
+                        <input type="number" class="form-control" id="manager_id" name="manager_id"
+                               value="{{ branch.Manager_ID }}" required>
+                        <small class="form-text text-muted">Enter existing employee ID</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="contact_number">Contact Number *</label>
+                        <input type="text" class="form-control" id="contact_number" name="contact_number"
+                               value="{{ branch.Contact_Number }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="address">Address *</label>
+                        <textarea class="form-control" id="address" name="address"
+                                  rows="3" required>{{ branch.Address }}</textarea>
+                    </div>
+
+                    <div class="form-group text-right">
+                        <button type="submit" class="btn btn-primary">Update Branch</button>
+                        <a href="{{ url_for('view_branches') }}" class="btn btn-outline-secondary ml-2">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>

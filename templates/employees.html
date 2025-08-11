@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+     <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+body {
+    background: linear-gradient(135deg, #6a0dad, #2d3e7b); /* أزرق داكن وبنفسجي */
+    background-attachment: fixed;
+    background-size: cover;
+    color: var(--dark);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #6a0dad);
+}
+        body {
+            background-color: linear-gradient(135deg, #4361ee, #8a2be2);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+header {
+    background: linear-gradient(135deg, #6a0dad, #2d3e7b); /* نفس اللون الخلفي */
+    color: white;
+    padding: 20px 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover, nav a.active {
+            background-color: rgba(255,255,255,0.15);
+        }
+
+        .page-title {
+            margin: 30px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title h2 {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+.btn-primary {
+    background: linear-gradient(135deg, #6a0dad, #2d3e7b); /* نفس لون الخلفية */
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #4b1e7e, #1f2e5f); /* تغيير بسيط عند التمرير */
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #d1146c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #3ab0d4;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+            padding: 25px;
+            margin-bottom: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+        }
+
+        .employee-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .employee-table th {
+            background-color: var(--primary);
+            color: white;
+            text-align: left;
+            padding: 16px;
+            font-weight: 600;
+            position: sticky;
+            top: 120px;
+        }
+
+        .employee-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .employee-table tr:hover {
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .employee-table .actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-btn {
+            padding: 8px 12px;
+            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .edit-btn {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .delete-btn {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .form-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .flash-messages {
+            margin-bottom: 25px;
+        }
+
+        .flash-message {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .confirmation-card {
+            text-align: center;
+            max-width: 600px;
+            margin: 40px auto;
+        }
+
+        .confirmation-card h2 {
+            color: var(--danger);
+            margin-bottom: 20px;
+        }
+
+        .employee-details {
+            background-color: var(--light);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            width: 150px;
+            color: var(--gray);
+        }
+
+        .detail-value {
+            flex: 1;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        footer {
+    background: linear-gradient(135deg, #6a0dad, #2d3e7b);
+                color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-links a {
+            color: var(--light);
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+
+        .footer-links a:hover {
+            opacity: 0.8;
+        }
+
+        .chart-container {
+            height: 300px;
+            margin: 30px 0;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-container input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav ul {
+                gap: 10px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .page-title {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .employee-table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+
+            .footer-links {
+                justify-content: center;
+            }
+
+            .actions {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+
+
+        /* Add new style for manager badge */
+        .manager-badge {
+            background-color: #4cc9f0;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        /* Add style for page title buttons */
+        .page-title-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+                 .supplier-card {
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .supplier-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .supplier-table th {
+            background-color: rgba(0,0,0,0.2);
+            text-align: left;
+            padding: 16px;
+            font-weight: 600;
+        }
+
+        .supplier-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .supplier-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .supplier-table tr:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        .supplier-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-users"></i>
+                    <h1>Employee Manager Pro</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="active"><i class="fas fa-home"></i></a></li>
+
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Page Title -->
+            <a href="{{ url_for('home') }}" class="btn btn-primary">
+        <i class="fas fa-home me-1"></i> Go to Home
+    </a>
+    <div class="page-title-buttons">
+    <form method="POST" action="{{ url_for('view_employees') }}" id="raiseForm">
+        <input type="hidden" name="raise_managers" value="1">
+        <button type="submit" class="btn btn-warning">
+            <i class="fas fa-money-bill-wave"></i> Give Managers 10% Raise
+        </button>
+    </form>
+
+    <form method="POST" action="{{ url_for('view_employees') }}">
+        <input type="hidden" name="delete_unassigned" value="1">
+        <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete unassigned employees?');">
+            <i class="fas fa-user-slash"></i> Delete Unassigned Employees
+        </button>
+    </form>
+<form method="POST" action="{{ url_for('view_employees') }}">
+            <input type="hidden" name="show_sofa_table_suppliers" value="1">
+            <button type="submit" class="btn btn-info">
+                <i class="fas fa-truck-loading"></i> Show Sofa & Table Suppliers
+            </button>
+        </form>
+    <a href="/add_employee" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add New Employee
+    </a>
+</div>
+
+
+        <!-- Flash Messages -->
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' }}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-value" id="totalEmployees">{{ employees|length }}</div>
+                <div class="stat-label">Total Employees</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="stat-value" id="totalSalary">
+                    ${% set total_salary = employees | sum(attribute='Salary') %}{{ "{:,.2f}".format(total_salary) }}
+                </div>
+                <div class="stat-label">Total Salary</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div class="stat-value">{{ branches_count }}</div>
+                <div class="stat-label">Branches</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="stat-value">{{ managers_count }}</div>
+                <div class="stat-label">Managers</div>
+            </div>
+        </div>
+
+        <!-- Branch Managers Card -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Branch Managers</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Branch ID</th>
+                            <th>Manager Name</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for manager in branch_managers %}
+                        <tr>
+                            <td>{{ manager.Branch_ID }}</td>
+                            <td>{{ manager.Manager_Name }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="2" class="text-center">No managers assigned</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Employee Table -->
+         {% if sofa_table_suppliers %}
+    <div class="supplier-card">
+        <div class="supplier-header">
+            <h3><i class="fas fa-truck"></i> Suppliers of Both Sofas & Tables</h3>
+            <span class="badge" style="background-color: rgba(255,255,255,0.2); padding: 8px 15px; border-radius: 20px;">
+                {{ sofa_table_suppliers|length }} suppliers
+            </span>
+        </div>
+
+        <table class="supplier-table">
+            <thead>
+                <tr>
+                    <th>Supplier ID</th>
+                    <th>Supplier Name</th>
+                    <th>Contact Number</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for supplier in sofa_table_suppliers %}
+                <tr>
+                    <td>{{ supplier.Supplier_ID }}</td>
+                    <td>{{ supplier.Supplier_Name }}</td>
+                    <td>{{ supplier.Contact_Number }}</td>
+                    <td>{{ supplier.Email }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+        <div class="card">
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Search employees by name, position or branch...">
+                <button class="btn btn-primary" id="searchBtn">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="employee-table">
+                    <thead>
+                        <tr>
+                            <th>Employee ID</th>
+                            <th>Name</th>
+                            <th>Position</th>
+                            <th>Salary</th>
+                            <th>Is Manager?</th>
+                            <th>Phone</th>
+                            <th>Branch ID</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employeeTableBody">
+                        {% for employee in employees %}
+                        <tr>
+                            <td>{{ employee.Employee_ID }}</td>
+                            <td>{{ employee.Name }}</td>
+                            <td>{{ employee.Position }}</td>
+                            <td>${{ "{:,.2f}".format(employee.Salary) }}</td>
+                            <td>
+                                {% if 'Manager' in employee.Position %}
+                                    <span class="manager-badge">Manager</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ employee.Phone_Number }}</td>
+                            <td>{{ employee.Branch_ID }}</td>
+                            <td class="actions">
+                                <a href="/update_employee/{{ employee.Employee_ID }}" class="action-btn edit-btn">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                <a href="/delete_employee/{{ employee.Employee_ID }}" class="action-btn delete-btn">
+                                    <i class="fas fa-trash-alt"></i> Delete
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+<!-- Employees with Above Average Salary -->
+<div class="card">
+    <h3 style="margin-bottom: 20px; color: var(--primary); text-align: center;">
+        Employees Above Average Salary (>${{ "{:,.2f}".format(average_salary) }})
+    </h3>
+
+    {% if above_average_employees %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+        {% for emp in above_average_employees %}
+        <div style="
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            padding: 20px;
+            transition: transform 0.3s ease;
+        " onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='none'">
+            <h4 style="margin-bottom: 10px;">{{ emp.Name }}</h4>
+            <p><strong>Position:</strong> {{ emp.Position }}</p>
+            <p><strong>Salary:</strong> ${{ "{:,.2f}".format(emp.Salary) }}</p>
+            <p><strong>Branch ID:</strong> {{ emp.Branch_ID }}</p>
+
+            {% if 'Manager' in emp.Position %}
+                <span class="manager-badge" style="margin-top: 10px; display: inline-block;">Manager</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p style="text-align: center; color: var(--gray); font-style: italic;">No employees above average salary.</p>
+    {% endif %}
+</div>
+
+
+
+            <div class="chart-container">
+                <canvas id="salaryChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <i class="fas fa-users"></i> Employee Manager Pro
+                </div>
+                <div class="footer-links">
+                    <a href="#"><i class="fas fa-shield-alt"></i> Privacy Policy</a>
+                    <a href="#"><i class="fas fa-file-alt"></i> Terms of Service</a>
+                    <a href="#"><i class="fas fa-question-circle"></i> Help Center</a>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 20px; opacity: 0.7;">
+                &copy; {{ current_year }} Employee Manager Pro. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Function to format currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        // Function to create salary distribution chart
+        function createSalaryChart() {
+            const ctx = document.getElementById('salaryChart').getContext('2d');
+            const employeesData = JSON.parse('{{ employees | tojson | safe }}');
+
+            // Extract salary data for chart
+            const salaries = employeesData.map(emp => emp.Salary);
+            const labels = employeesData.map(emp => emp.Name);
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Employee Salaries',
+                        data: salaries,
+                        backgroundColor: 'rgba(67, 97, 238, 0.7)',
+                        borderColor: 'rgba(67, 97, 238, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Salary: ' + formatCurrency(context.parsed.y);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            // Create salary chart
+            createSalaryChart();
+
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('input', searchEmployees);
+            document.getElementById('searchBtn').addEventListener('click', searchEmployees);
+
+            function searchEmployees() {
+                const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+                const rows = document.querySelectorAll('#employeeTableBody tr');
+
+                rows.forEach(row => {
+                    const name = row.children[1].textContent.toLowerCase();
+                    const position = row.children[2].textContent.toLowerCase();
+                    const branch = row.children[6].textContent.toLowerCase();
+
+                    if (name.includes(searchTerm) ||
+                        position.includes(searchTerm) ||
+                        branch.includes(searchTerm)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            }
+
+            // Add confirmation for manager raise
+            document.getElementById('raiseForm').addEventListener('submit', function(e) {
+                if (!confirm('Are you sure you want to give all managers a 10% salary increase?')) {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

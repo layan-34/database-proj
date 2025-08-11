@@ -1,0 +1,684 @@
+{% extends "base.html" %}
+
+{% block title %}Product Analytics - Furniture Store Management{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h2 class="mb-0">
+                    <i class="fas fa-chart-bar me-3"></i>
+                    Product Analytics Dashboard
+                </h2>
+                <p class="mb-0 mt-2 opacity-75">Comprehensive product performance and inventory insights</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+<!-- Product CRUD Operations Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-cogs me-2"></i>
+                    Product Management
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- Add Product Form -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <h6 class="text-success"><i class="fas fa-plus me-2"></i>Add New Product</h6>
+                        <form method="POST" class="border p-3 rounded bg-light">
+                            <div class="mb-3">
+                                <label for="product_name" class="form-label">Product Name</label>
+                                <input type="text" name="product_name" id="product_name" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="category_id" class="form-label">Category</label>
+                                <select name="category_id" id="category_id" class="form-select" required>
+                                    <option value="">Select Category</option>
+                                    {% if data.categories %}
+                                        {% for category in data.categories %}
+                                            <option value="{{ category.Category_ID }}">{{ category.Category_Name }}</option>
+                                        {% endfor %}
+                                    {% endif %}
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="material" class="form-label">Material</label>
+                                <input type="text" name="material" id="material" class="form-control">
+                            </div>
+                            <div class="mb-3">
+                                <label for="price" class="form-label">Price</label>
+                                <input type="number" step="0.01" name="price" id="price" class="form-control" required>
+                            </div>
+                            <button type="submit" name="add_product" class="btn btn-success">
+                                <i class="fas fa-plus me-2"></i>Add Product
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Update Product Form -->
+                    <div class="col-md-4">
+                        <h6 class="text-primary"><i class="fas fa-edit me-2"></i>Update Product</h6>
+                        <form method="POST" class="border p-3 rounded bg-light">
+                            <div class="mb-3">
+                                <label for="product_id" class="form-label">Select Product</label>
+                                <select name="product_id" id="product_id" class="form-select" onchange="fillUpdateForm()" required>
+                                    <option value="">Choose Product to Update</option>
+                                    {% if data.all_products %}
+                                        {% for product in data.all_products %}
+                                            <option value="{{ product.Product_ID }}"
+                                                    data-name="{{ product.Name }}"
+                                                    data-category="{{ product.Category_ID }}"
+                                                    data-material="{{ product.Material }}"
+                                                    data-price="{{ product.Price }}">
+                                                {{ product.Name }} - ${{ "%.2f"|format(product.Price) }}
+                                            </option>
+                                        {% endfor %}
+                                    {% endif %}
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="update_name" class="form-label">Product Name</label>
+                                <input type="text" name="update_name" id="update_name" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="update_category_id" class="form-label">Category</label>
+                                <select name="update_category_id" id="update_category_id" class="form-select" required>
+                                    <option value="">Select Category</option>
+                                    {% if data.categories %}
+                                        {% for category in data.categories %}
+                                            <option value="{{ category.Category_ID }}">{{ category.Category_Name }}</option>
+                                        {% endfor %}
+                                    {% endif %}
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="update_material" class="form-label">Material</label>
+                                <input type="text" name="update_material" id="update_material" class="form-control">
+                            </div>
+                            <div class="mb-3">
+                                <label for="update_price" class="form-label">Price</label>
+                                <input type="number" step="0.01" name="update_price" id="update_price" class="form-control" required>
+                            </div>
+                            <button type="submit" name="update_product" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Update Product
+                            </button>
+                        </form>
+                    </div>
+
+
+
+
+
+
+                                        <div class="col-md-4">
+                        <h6 class="text-danger"><i class="fas fa-trash me-2"></i>Delete Product</h6>
+                        <form method="POST" class="border p-3 rounded bg-light" onsubmit="return confirm('Are you sure you want to delete this product? This action cannot be undone!')">
+                            <div class="mb-3">
+                                <label for="delete_product_id" class="form-label">Select Product to Delete</label>
+                                <select name="delete_product_id" id="delete_product_id" class="form-select" required>
+                                    <option value="">Choose Product to Delete</option>
+                                    {% if data.all_products %}
+                                        {% for product in data.all_products %}
+                                            <option value="{{ product.Product_ID }}">
+                                                {{ product.Name }} - {{ product.Category_Name }} - ${{ "%.2f"|format(product.Price) }}
+                                            </option>
+                                        {% endfor %}
+                                    {% endif %}
+                                </select>
+                            </div>
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <strong>Warning:</strong> Deleting a product will also remove its inventory records and supplier associations.
+                            </div>
+                            <!-- Hidden field to ensure delete operation is detected -->
+                            <input type="hidden" name="delete_product" value="1">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash me-2"></i>Delete Product
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<!-- All Products Table -->
+{% if data.all_products %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>
+                    All Products ({{ data.all_products|length }} items)
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Material</th>
+                                <th>Price</th>
+                                <th>Quick Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in data.all_products %}
+                            <tr>
+                                <td><span class="badge bg-primary">{{ product.Product_ID }}</span></td>
+                                <td><strong>{{ product.Name }}</strong></td>
+                                <td>{{ product.Category_Name }}</td>
+                                <td>{{ product.Material or 'N/A' }}</td>
+                                <td><span class="badge bg-success">${{ "%.2f"|format(product.Price) }}</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary me-1" onclick="quickEdit({{ product.Product_ID }})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="quickDelete({{ product.Product_ID }}, '{{ product.Name }}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Supplier Filter Section (Existing) -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-filter me-2"></i>
+                    Filter Products by Supplier
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" class="d-flex gap-3 align-items-end">
+                    <div class="flex-grow-1">
+                        <label for="supplier_id" class="form-label">Select Supplier</label>
+                        <select name="supplier_id" id="supplier_id" class="form-select">
+                            <option value="">All Suppliers</option>
+                            {% if data.suppliers %}
+                                {% for supplier in data.suppliers %}
+                                    <option value="{{ supplier.Supplier_ID }}"
+                                            {% if data.selected_supplier == supplier.Supplier_ID|string %}selected{% endif %}>
+                                        {{ supplier.Name }}
+                                    </option>
+                                {% endfor %}
+                            {% endif %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search me-2"></i>Filter
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="col-md-6">
+        <div class="row">
+            <div class="col-6">
+                <div class="stat-card">
+                    <div class="stat-number">{{ (data.best_selling|length) if data.best_selling else 0 }}</div>
+                    <div class="stat-label">Top Products</div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="stat-card">
+                    <div class="stat-number">{{ (data.out_of_stock|length) if data.out_of_stock else 0 }}</div>
+                    <div class="stat-label">Out of Stock</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+<!-- Supplier Filter Section -->
+{% if data.supplier_products %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-truck me-2"></i>
+                    Products by Selected Supplier
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Material</th>
+                                <th>Price</th>
+                                <th>Supplier</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in data.supplier_products %}
+                            <tr>
+                                <td><span class="badge bg-primary">{{ product.Product_ID }}</span></td>
+                                <td><strong>{{ product.Product_Name }}</strong></td>
+                                <td>{{ product.Category_Name }}</td>
+                                <td>{{ product.Material }}</td>
+                                <td><span class="badge bg-success">${{ "%.2f"|format(product.Price) }}</span></td>
+                                <td>{{ product.Supplier_Name }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search me-2"></i>Filter
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="col-md-6">
+        <div class="row">
+            <div class="col-6">
+                <div class="stat-card">
+                    <div class="stat-number">{{ (data.best_selling|length) if data.best_selling else 0 }}</div>
+                    <div class="stat-label">Top Products</div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="stat-card">
+                    <div class="stat-number">{{ (data.out_of_stock|length) if data.out_of_stock else 0 }}</div>
+                    <div class="stat-label">Out of Stock</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Supplier Products (if filtered) -->
+{% if data.supplier_products %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-truck me-2"></i>
+                    Products by Selected Supplier
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Material</th>
+                                <th>Price</th>
+                                <th>Supplier</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in data.supplier_products %}
+                            <tr>
+                                <td><span class="badge bg-primary">{{ product.Product_ID }}</span></td>
+                                <td><strong>{{ product.Product_Name }}</strong></td>
+                                <td>{{ product.Category_Name }}</td>
+                                <td>{{ product.Material }}</td>
+                                <td><span class="badge bg-success">${{ "%.2f"|format(product.Price) }}</span></td>
+                                <td>{{ product.Supplier_Name }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Best Selling Products -->
+{% if data.best_selling %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-star me-2"></i>
+                    Top 5 Best Selling Products
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Total Sold</th>
+                                <th>Performance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in data.best_selling %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-warning">
+                                        <i class="fas fa-trophy me-1"></i>
+                                        {{ loop.index }}
+                                    </span>
+                                </td>
+                                <td><strong>{{ product.Product_Name }}</strong></td>
+                                <td>{{ product.Category_Name }}</td>
+                                <td>${{ "%.2f"|format(product.Price) }}</td>
+                                <td>
+                                    <span class="badge bg-success fs-6">
+                                        {{ product.Total_Sold }} units
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar bg-success"
+                                             style="width: {{ (product.Total_Sold / data.best_selling[0].Total_Sold * 100) }}%">
+                                            {{ "%.0f"|format(product.Total_Sold / data.best_selling[0].Total_Sold * 100) }}%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Most Expensive by Category -->
+{% if data.most_expensive %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-gem me-2"></i>
+                    Most Expensive Products by Category
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Product Name</th>
+                                <th>Material</th>
+                                <th>Price</th>
+                                <th>Premium Level</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in data.most_expensive %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-info">{{ product.Category_Name }}</span>
+                                </td>
+                                <td><strong>{{ product.Product_Name }}</strong></td>
+                                <td>{{ product.Material }}</td>
+                                <td>
+                                    <span class="badge bg-success fs-6">
+                                        ${{ "%.2f"|format(product.Price) }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if product.Price > 1000 %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-crown me-1"></i>Luxury
+                                        </span>
+                                    {% elif product.Price > 500 %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-star me-1"></i>Premium
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-primary">
+                                            <i class="fas fa-check me-1"></i>Standard
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Out of Stock Products -->
+{% if data.out_of_stock %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Out of Stock Products - Urgent Attention Required
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>{{ data.out_of_stock|length }}</strong> products are currently out of stock.
+                    Contact suppliers immediately to restock these items.
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Action Required</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in data.out_of_stock %}
+                            <tr class="table-warning">
+                                <td><span class="badge bg-warning text-dark">{{ product.Product_ID }}</span></td>
+                                <td><strong>{{ product.Product_Name }}</strong></td>
+                                <td>{{ product.Category_Name }}</td>
+                                <td>${{ "%.2f"|format(product.Price) }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-warning">
+                                        <i class="fas fa-phone me-1"></i>
+                                        Contact Supplier
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- No Data Messages -->
+{% if not data.best_selling and not data.out_of_stock and not data.most_expensive and not data.supplier_products %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-database fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No Product Data Available</h4>
+                <p class="text-muted">There are no products in the system or data could not be retrieved.</p>
+                <a href="{{ url_for('home') }}" class="btn btn-primary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Return to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Fill update form when product is selected
+    function fillUpdateForm() {
+        const select = document.getElementById('product_id');
+        const selectedOption = select.options[select.selectedIndex];
+
+        if (selectedOption.value) {
+            document.getElementById('update_name').value = selectedOption.dataset.name;
+            document.getElementById('update_category_id').value = selectedOption.dataset.category;
+            document.getElementById('update_material').value = selectedOption.dataset.material;
+            document.getElementById('update_price').value = selectedOption.dataset.price;
+        } else {
+            // Clear form
+            document.getElementById('update_name').value = '';
+            document.getElementById('update_category_id').value = '';
+            document.getElementById('update_material').value = '';
+            document.getElementById('update_price').value = '';
+        }
+    }
+
+    // Quick edit function
+    function quickEdit(productId) {
+        const select = document.getElementById('product_id');
+        select.value = productId;
+        fillUpdateForm();
+
+        // Scroll to update form
+        document.getElementById('update_name').scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('update_name').focus();
+    }
+
+    // Quick delete function
+    function quickDelete(productId, productName) {
+        if (confirm(`Are you sure you want to delete "${productName}"? This action cannot be undone!`)) {
+            const select = document.getElementById('delete_product_id');
+            select.value = productId;
+            select.form.submit();
+        }
+    }
+
+    // Add interactive features (existing code)
+    document.addEventListener('DOMContentLoaded', function() {
+        // Clear forms after successful operations
+        const urlParams = new URLSearchParams(window.location.search);
+        const alerts = document.querySelectorAll('.alert-success');
+        if (alerts.length > 0) {
+            // Clear all forms
+            document.querySelectorAll('form').forEach(form => {
+                if (form.querySelector('input[type="text"], input[type="number"], select')) {
+                    form.reset();
+                }
+            });
+        }
+
+        // Highlight rows on hover
+        const tableRows = document.querySelectorAll('tbody tr');
+        tableRows.forEach(row => {
+            row.addEventListener('mouseenter', function() {
+                this.style.backgroundColor = 'rgba(52, 152, 219, 0.1)';
+            });
+            row.addEventListener('mouseleave', function() {
+                this.style.backgroundColor = '';
+            });
+        });
+
+        // Auto-refresh data every 5 minutes
+        setTimeout(() => {
+            if (confirm('Refresh product data to get the latest information?')) {
+                location.reload();
+            }
+        }, 300000); // 5 minutes
+    });
+
+    // Export table data
+    function exportToCSV(tableId, filename) {
+        const table = document.querySelector(`#${tableId}`);
+        if (!table) return;
+
+        let csv = [];
+        const rows = table.querySelectorAll('tr');
+
+        for (let i = 0; i < rows.length; i++) {
+            const row = [], cols = rows[i].querySelectorAll('td, th');
+
+            for (let j = 0; j < cols.length; j++) {
+                row.push(cols[j].innerText);
+            }
+
+            csv.push(row.join(','));
+        }
+
+        const csvFile = new Blob([csv.join('\n')], { type: 'text/csv' });
+        const downloadLink = document.createElement('a');
+        downloadLink.download = filename;
+        downloadLink.href = window.URL.createObjectURL(csvFile);
+        downloadLink.style.display = 'none';
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+    }
+</script>
+{% endblock %}

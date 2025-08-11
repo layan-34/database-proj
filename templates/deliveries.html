@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+
+{% block title %}Delivery Management{% endblock %}
+
+{% block content %}
+<section class="mt-4">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-truck me-2"></i>AL_Khateeb Delivery Management System</h2>
+        <a href="{{ url_for('create_delivery') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Create New Delivery
+        </a>
+            <a href="{{ url_for('home') }}" class="btn btn-primary">
+        <i class="fas fa-home me-1"></i> Go to Home
+    </a>
+    </div>
+
+    <!-- Status Filter Section -->
+    <div class="card mb-4 border-0 shadow-sm">
+        <div class="card-body p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Filter Deliveries:</h5>
+                <div class="btn-group" role="group">
+                    <a href="{{ url_for('view_deliveries') }}"
+                       class="btn btn-outline-secondary {% if not current_status %}active{% endif %}">
+                       <i class="fas fa-list me-1"></i> All Deliveries
+                    </a>
+                    <a href="{{ url_for('view_deliveries', status='Delivered') }}"
+                       class="btn btn-outline-success {% if current_status == 'Delivered' %}active{% endif %}">
+                       <i class="fas fa-check-circle me-1"></i> Completed
+                    </a>
+                    <a href="{{ url_for('view_deliveries', status='In Transit') }}"
+                       class="btn btn-outline-primary {% if current_status == 'In Transit' %}active{% endif %}">
+                       <i class="fas fa-truck me-1"></i> In Transit
+                    </a>
+                    <a href="{{ url_for('view_deliveries', status='Pending') }}"
+                       class="btn btn-outline-warning {% if current_status == 'Pending' %}active{% endif %}">
+                       <i class="fas fa-clock me-1"></i> Pending
+                    </a>
+                </div>
+
+                {% if current_status == 'Delivered' %}
+                <a href="{{ url_for('completed_deliveries') }}" class="btn btn-success">
+                    <i class="fas fa-file-alt me-1"></i> View Detailed Report
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+{% if driver_stats %}
+<div class="card mb-4 border-0 shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title mb-3">
+            <i class="fas fa-chart-bar me-2"></i>Driver Delivery Statistics
+        </h5>
+
+        <div class="row">
+            {% for stat in driver_stats %}
+            <div class="col-md-6 mb-3">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center"
+                         data-bs-toggle="collapse"
+                         href="#driverDetails{{ loop.index }}"
+                         role="button"
+                         aria-expanded="false"
+                         aria-controls="driverDetails{{ loop.index }}">
+                        <div>
+                            <i class="fas fa-user me-2"></i>
+                            <strong>{{ stat.Driver_Name }}</strong>
+                        </div>
+                        <div class="badge bg-primary rounded-pill">
+                            {{ stat.total }} deliveries
+                        </div>
+                    </div>
+
+                    <div class="collapse" id="driverDetails{{ loop.index }}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Completed:</span>
+                                <span class="badge bg-success">{{ stat.completed }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>In Transit:</span>
+                                <span class="badge bg-primary">{{ stat.in_transit }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Shipped:</span>
+                                <span class="badge bg-info">{{ stat.shipped }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Scheduled:</span>
+                                <span class="badge bg-secondary">{{ stat.scheduled }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Pending:</span>
+                                <span class="badge bg-warning text-dark">{{ stat.pending }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% else %}
+<!-- Empty state remains the same -->
+<div class="card mb-4 border-0 shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title mb-3"><i class="fas fa-chart-bar me-2"></i>Driver Delivery Statistics</h5>
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i> No driver statistics available
+        </div>
+    </div>
+</div>
+{% endif %}
+
+    <!-- Deliveries Table -->
+    {% if deliveries %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Order Date</th>
+                    <th>Customer</th>
+                    <th>Status</th>
+                    <th>Est. Delivery</th>
+                    <th>Actual Delivery</th>
+                    <th>Tracking #</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for delivery in deliveries %}
+                <tr>
+                    <td>DL-{{ delivery.Delivery_ID }}</td>
+                    <td>{{ delivery.Order_Date.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ delivery.Customer_Name }}</td>
+                    <td>
+                        {% if delivery.Delivery_Status == 'Delivered' %}
+                            <span class="badge bg-success rounded-pill p-2">
+                                <i class="fas fa-check-circle me-1"></i> Completed
+                            </span>
+                        {% elif delivery.Delivery_Status == 'In Transit' %}
+                            <span class="badge bg-primary rounded-pill p-2">
+                                <i class="fas fa-truck me-1"></i> In Transit
+                            </span>
+                        {% elif delivery.Delivery_Status == 'Pending' %}
+                            <span class="badge bg-warning text-dark rounded-pill p-2">
+                                <i class="fas fa-clock me-1"></i> Pending
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary rounded-pill p-2">{{ delivery.Delivery_Status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ delivery.Estimated_Delivery_Date.strftime('%Y-%m-%d') if delivery.Estimated_Delivery_Date else '-' }}</td>
+                    <td>{{ delivery.Actual_Delivery_Date.strftime('%Y-%m-%d') if delivery.Actual_Delivery_Date else '-' }}</td>
+                    <td>{{ delivery.Tracking_Number or '-' }}</td>
+                    <td>
+                        <div class="d-flex">
+                            <a href="{{ url_for('update_delivery', id=delivery.Delivery_ID) }}"
+                               class="btn btn-sm btn-outline-success me-1"
+                               data-bs-toggle="tooltip" title="Edit Delivery">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{{ url_for('delete_delivery', id=delivery.Delivery_ID) }}"
+                               class="btn btn-sm btn-outline-danger"
+                               data-bs-toggle="tooltip" title="Delete Delivery">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <nav aria-label="Deliveries pagination">
+        <ul class="pagination justify-content-center mt-4">
+            {% if page > 1 %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('view_deliveries', page=page-1, status=current_status) }}">
+                    <i class="fas fa-chevron-left me-1"></i> Previous
+                </a>
+            </li>
+            {% endif %}
+            {% for p in range(1, total_pages + 1) %}
+            <li class="page-item {% if p == page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('view_deliveries', page=p, status=current_status) }}">{{ p }}</a>
+            </li>
+            {% endfor %}
+            {% if page < total_pages %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('view_deliveries', page=page+1, status=current_status) }}">
+                    Next <i class="fas fa-chevron-right ms-1"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <!-- Empty State Message -->
+    <div class="text-center py-5">
+        <div class="empty-state-icon bg-light rounded-circle p-4 mb-3">
+            <i class="fas fa-box-open fa-3x text-muted"></i>
+        </div>
+        <h4 class="mb-2">No Deliveries Found</h4>
+        <p class="text-muted mb-4">
+            {% if current_status %}
+                No deliveries found with status "{{ current_status }}"
+            {% else %}
+                There are no deliveries in the system yet
+            {% endif %}
+        </p>
+        <a href="{{ url_for('create_delivery') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Create Your First Delivery
+        </a>
+    </div>
+    {% endif %}
+</section>
+
+<style>
+    .badge {
+        font-weight: 500;
+        min-width: 100px;
+        text-align: center;
+    }
+    .badge.bg-success { background-color: #28a745!important; }
+    .badge.bg-primary { background-color: #007bff!important; }
+    .badge.bg-warning { background-color: #ffc107!important; }
+
+    .empty-state-icon {
+        display: inline-flex;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .btn-group .btn.active {
+        box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.5);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+    })
+</script>
+{% endblock %}
